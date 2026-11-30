@@ -59,13 +59,13 @@ def arguments_process(commands):
                 -p, --polishing     Polishes assembled genome. Works only with assembly.
 
             Examples:
-                NanoBact -i sample.fastq.gz
+                nanobact -i sample.fastq.gz
                     Run the complete pipeline.
 
-                NanoBact -i sample.fastq.gz -a (raven)
+                nanobact -i sample.fastq.gz -a (raven)
                     Run only genome assembly (using raven).
 
-                NanoBact -i sample.fastq.gz -f -s
+                nanobact -i sample.fastq.gz -f -s
                     Run filtering and calculate statistics.
 
             For more information, visit the NanoBact documentation.

@@ -11,6 +11,27 @@ By default, all pipeline steps are executed sequentially:
 
 All output files are saved in an automatically created output directory.
 
+## Installation
+
+Download NanoBact:
+
+```bash
+git clone https://github.com/smedekj/NanoBact.git
+cd NanoBact
+```
+
+NanoBact is not installable as a package yet and is run directly as a script (`python main.py`).
+The help text and usage examples are already written for the future `nanobact` command.
+
+All dependencies can be installed into one environment:
+
+```bash
+conda create -n nanobact -c conda-forge -c bioconda \
+    python=3.12 biopython=1.88 nanomath=1.4.0 \
+    porechop_abi chopper flye=2.9.5 raven-assembler medaka=2.3.0
+conda activate nanobact
+```
+
 ## Usage
 
 ```bash
