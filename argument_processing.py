@@ -40,10 +40,12 @@ def arguments_process(commands):
 
             Description:
                 NanoBact is an automated pipeline for bacterial genome analysis.
-                By default, all pipeline steps are executed.
+                By default, all processing steps are executed.
+                Pipeline: trimming -> filtering -> assembly -> polishing
+                All output files are saved into output directory, which is created automatically.
 
             Required arguments:
-                -i, --input         Input FASTQ file or directory containing FASTQ files.
+                -i, --input         Input FASTA/FASTQ file or directory containing FASTA/FASTQ files.
 
             Optional arguments:
                 -h, --help          Display this help message.
@@ -54,14 +56,14 @@ def arguments_process(commands):
                 -t, --trimming      Trim adapters.
                 -f, --filtering     Filter low-quality reads.
                 -a, --assembly      Perform genome assembly. Optionally specify assembler (flye or raven). Default: flye.
-                -p, --polishing     Polishes assembled genome. Works only with assembly
+                -p, --polishing     Polishes assembled genome. Works only with assembly.
 
             Examples:
                 NanoBact -i sample.fastq.gz
                     Run the complete pipeline.
 
-                NanoBact -i sample.fastq.gz -a
-                    Run only genome assembly.
+                NanoBact -i sample.fastq.gz -a (raven)
+                    Run only genome assembly (using raven).
 
                 NanoBact -i sample.fastq.gz -f -s
                     Run filtering and calculate statistics.
