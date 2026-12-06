@@ -220,6 +220,7 @@ def arguments_process(commands):
     if not any(arguments[step] for step in steps):
         for step in steps:
             arguments[step] = True
+        arguments['assembler'] = 'flye'
         arguments['whole_pipeline'] = True
 
     if arguments['threads'] is None:
