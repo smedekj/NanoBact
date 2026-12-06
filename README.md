@@ -35,7 +35,7 @@ conda activate nanobact
 ## Usage
 
 ```bash
-NanoBact -i <input> [options]
+nanobact -i <input> [options]
 ```
 
 ### Required arguments
