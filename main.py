@@ -45,16 +45,19 @@ def main():
         trimming(current_file, output_dir)
 
         current_file = output_dir / 'sequence_trimmed.fastq.gz'
+        print('='*70)
 
     if steps['filtering']:
         print('Filtering low quality reads')
         filtering(current_file, output_dir)
 
         current_file = output_dir / 'sequence_filtered.fastq.gz'
+        print('=' * 70)
 
     if steps['statistics']:
         print('Gathering read statistics')
         statistics(current_file, output_dir)
+        print('=' * 70)
 
     assembly_file = None
 
@@ -65,10 +68,12 @@ def main():
         assembly(current_file, assembler, output_dir, args['threads'])
 
         assembly_file = output_dir / 'assembly' / 'assembly.fasta'
+        print('=' * 70)
 
     if steps['polishing']:
         print('Polishing using Medaka')
         polishing(current_file, assembly_file, output_dir, args['threads'])
+        print('=' * 70)
 
 
 if __name__ == '__main__':

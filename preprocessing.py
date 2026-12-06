@@ -1,5 +1,6 @@
 import subprocess
 import gzip
+from pathlib import Path
 from statistics import median
 import csv
 from Bio import SeqIO
@@ -38,6 +39,7 @@ def statistics(file, output):
 
     if total_reads == 0:
         raise ValueError('Input FASTQ file contains no reads')
+
     mean_length = round(total_length / total_reads, 2)
     median_length = median(lengths)
     N50 = calculate_n50(lengths)
@@ -53,10 +55,21 @@ def statistics(file, output):
     for q in qualities:
         stats[f'Q{q}'] = str(round((phred_count[q] / total_reads) * 100, 2)) + '%'
 
+    filename = Path(file).name.split('.')[0]
+    stats_file_path = output / f'{filename}_statistics.tsv'
 
-    with open(output / 'statistics.tsv','w', newline='') as stats_file:
+    if stats_file_path.exists():
+        stats_file_path.unlink()
+
+    with open(stats_file_path,'w', newline='') as stats_file:
         writer = csv.writer(stats_file, delimiter="\t")
         writer.writerows(stats.items())
+
+    print('\nRead statistics:')
+    for key, value in stats.items():
+        print(f'{key}: {value}')
+
+    print(f'\nStatistics saved to: {stats_file_path}')
 
 
 
@@ -69,7 +82,12 @@ def trimming(file, output):
     :return: None. Saves the trimmed reads to a compressed FASTQ file
     '''
 
-    subprocess.run(['porechop_abi', '-abi', '-i', file, '-o', output / 'sequence_trimmed.fastq.gz'],
+    output_file = output / 'sequence_trimmed.fastq.gz'
+
+    if output_file.exists():
+        output_file.unlink()
+
+    subprocess.run(['porechop_abi', '-abi', '-i', file, '-o', output_file],
         check=True,
     )
 
@@ -84,12 +102,19 @@ def filtering(file, output):
     :return: None. Saves the filtered reads to a compressed FASTQ file.
     '''
 
+    output_file = output / 'sequence_filtered.fastq.gz'
+
+    if output_file.exists():
+        output_file.unlink()
+
     if file.suffix == '.gz':
-        subprocess.run(f'gunzip -c {file} | chopper -q 10 | gzip > {output / "sequence_filtered.fastq.gz"}',
+        subprocess.run(f'gunzip -c {file} | chopper -q 10 | gzip > {output_file}',
                    shell=True, check=True)
     else:
-        subprocess.run(f'cat -c {file} | chopper -q 10 | gzip > {output / "sequence_filtered.fastq.gz"}',
+        subprocess.run(f'cat -c {file} | chopper -q 10 | gzip > {output_file}',
                    shell=True, check=True)
+
+    print(f"\nFiltered reads saved to {output_file}\n")
 
 
 

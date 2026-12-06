@@ -16,7 +16,11 @@ def assembly(file, assembler, output, threads):
     """
 
     output = output / 'assembly'
-    output.mkdir(parents=True, exist_ok=True)
+
+    if output.exists():
+        shutil.rmtree(output)
+
+    output.mkdir(parents=True)
 
     if assembler == 'flye':
         flye_logs = output / 'flye_logs'
@@ -33,6 +37,7 @@ def assembly(file, assembler, output, threads):
             subprocess.run(['raven', file, '--threads', str(threads)],
                 stdout=fasta, check=True
             )
+        print(f"\nAssembly saved to {output / 'assembly.fasta'}\n")
 
 
 
@@ -52,6 +57,24 @@ def polishing(file, assembly, output, threads):
 
     output = output / 'polishing'
 
-    subprocess.run(['medaka_consensus', '-i', file, '-d', assembly, '-o', output, '-t', str(threads), '--bacteria'],
-        check=True
-    )
+    if output.exists():
+        shutil.rmtree(output)
+
+    output.mkdir(parents=True)
+
+    command = ['medaka_consensus', '-i', file, '-d', assembly, '-o', output, '-t', str(threads), '--bacteria']
+
+    try:
+        subprocess.run(command, check=True)
+
+    except subprocess.CalledProcessError:
+        print(
+            'WARNING: Automatic bacterial model selection failed. '
+            'Retrying with the fallback model.'
+        )
+
+        fallback_model = 'r1041_e82_400bps_sup_v5.2.0'
+
+        command = ['medaka_consensus', '-i', file, '-d', assembly, '-o', output, '-t', str(threads), '-m', fallback_model]
+
+        subprocess.run(command, check=True)
