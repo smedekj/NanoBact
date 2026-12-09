@@ -18,6 +18,7 @@ def arguments_process(commands):
     arguments = {
         'whole_pipeline': False,
         'file': None,
+        'output': None,
         'threads': None,
         'statistics': False,
         'trimming': False,
@@ -45,10 +46,11 @@ def arguments_process(commands):
                 All output files are saved into output directory, which is created automatically.
 
             Required arguments:
-                -i, --input         Input FASTA/FASTQ file or directory containing FASTA/FASTQ files.
+                -i, --input         Input FASTQ file or directory containing FASTQ files.
 
             Optional arguments:
                 -h, --help          Display this help message.
+                -o, --output        Specify the output directory (default: output; created if it does not exist).
 
             Pipeline steps:
                 -th, --threads      Number of threads used, Default: Available/2
@@ -122,7 +124,25 @@ def arguments_process(commands):
 
             arguments['file'] = output_path
             i += 2
-            print(output_path)
+
+
+        elif arg in ['-o','--output']:
+            if arguments['output'] is not None:
+                raise ValueError('Output was specified more than once')
+
+            if i + 1 >= len(commands) or commands[i+1].startswith('-'):
+                raise ValueError(f"Missing value for {arg}")
+
+            output_path = Path(commands[i + 1])
+
+            if output_path.exists() and not output_path.is_dir():
+                raise ValueError(f'Output path {output_path} is not a directory')
+
+            output_path.mkdir(parents=True, exist_ok=True)
+
+            arguments['output'] = output_path
+            i += 2
+
 
         elif arg in ['-th','--threads']:
             if arguments['threads'] is not None:
@@ -230,6 +250,12 @@ def arguments_process(commands):
             else (os.cpu_count() or 1)
         )
         arguments['threads'] = max(1, ceil(max_threads/2))
+
+    if arguments['output'] is None:
+        output_dir = Path('output')
+        output_dir.mkdir(parents=True, exist_ok=True)
+
+        arguments['output'] = output_dir
 
 
     return arguments

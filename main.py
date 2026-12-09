@@ -15,8 +15,6 @@ def main():
     applicable step as its input.
     """
 
-    output_dir = Path('output')
-    output_dir.mkdir(parents=True, exist_ok=True)
     args = arguments_process(sys.argv)
 
     if args['whole_pipeline']:
@@ -39,6 +37,7 @@ def main():
         }
 
     current_file = args['file']
+    output_dir = args['output']
 
     if steps['trimming']:
         print('Trimming reads')
