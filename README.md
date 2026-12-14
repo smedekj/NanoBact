@@ -28,7 +28,8 @@ All dependencies can be installed into one environment:
 ```bash
 conda create -n nanobact -c conda-forge -c bioconda \
     python=3.12 biopython=1.88 nanomath=1.4.0 \
-    porechop_abi chopper flye=2.9.5 raven-assembler medaka=2.3.0
+    porechop_abi=0.5.1 chopper=0.15.0 flye=2.9.5 \
+    raven-assembler=1.8.3 medaka=2.3.0
 conda activate nanobact
 ```
 
