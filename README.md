@@ -47,10 +47,11 @@ nanobact -i <input> [options]
 
 ### Optional arguments
 
-| Argument | Description |
-|---|---|
-| `-h`, `--help` | Display the help message. |
-| `-o`, `--output` | Specify the output directory. Default: `output` (created if it does not exist). |
+| Argument             | Description |
+|----------------------|---|
+| `-h`, `--help`       | Display the help message. |
+| `-o`, `--output`     | Specify the output directory. Default: `output` (created if it does not exist). |
+| `-org`, `--organism` | Specify the bacterial organism (default: klebsiella pneumoniae). |
 
 ### Pipeline steps
 
