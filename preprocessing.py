@@ -93,9 +93,10 @@ def trimming(file, output):
 
 
 
-def filtering(file, output):
+def filtering(file, output, expected_genome_length):
     '''
-    Filter reads based on the selected minimum Phred quality of 10 using Chopper.
+    Filter reads using Chopper with a minimum Phred quality score of 10.
+    Then estimate the sequencing coverage to assess sample quality.
 
     :param file: Path to the input file
     :param output: Path to the output file
@@ -113,6 +114,23 @@ def filtering(file, output):
     else:
         subprocess.run(f'cat -c {file} | chopper -q 10 | gzip > {output_file}',
                    shell=True, check=True)
+
+    total_reads = 0
+    total_length = 0
+    with open_fastq(output_file) as fastq:
+        for record in SeqIO.parse(fastq,'fastq'):
+            total_reads += 1
+            total_length += len(record.seq)
+
+    mean_read_length = total_length/total_reads
+    coverage = (total_reads * mean_read_length) / expected_genome_length
+
+    if coverage < 20:
+        print(
+            f'WARNING: Low estimated coverage ({coverage:.1f}). '
+            'The sample may be of insufficient quality. '
+            'Continuing the pipeline.'
+        )
 
     print(f"\nFiltered reads saved to {output_file}\n")
 

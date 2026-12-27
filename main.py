@@ -2,7 +2,6 @@ from argument_processing import arguments_process
 from preprocessing import statistics, trimming, filtering
 from assembly_polishing import assembly, polishing
 import sys
-from pathlib import Path
 
 def main():
     """
@@ -38,6 +37,8 @@ def main():
 
     current_file = args['file']
     output_dir = args['output']
+    organism = args['organism']
+    expected_genome_length = args[('expected_genome_lenght')]
 
     if steps['trimming']:
         print('Trimming reads')
@@ -48,7 +49,7 @@ def main():
 
     if steps['filtering']:
         print('Filtering low quality reads')
-        filtering(current_file, output_dir)
+        filtering(current_file, output_dir, expected_genome_length)
 
         current_file = output_dir / 'sequence_filtered.fastq.gz'
         print('=' * 70)
@@ -64,7 +65,7 @@ def main():
         assembler = args['assembler']
 
         print(f'Assembling using {assembler}')
-        assembly(current_file, assembler, output_dir, args['threads'])
+        assembly(current_file, assembler, expected_genome_length, output_dir, args['threads'])
 
         assembly_file = output_dir / 'assembly' / 'assembly.fasta'
         print('=' * 70)

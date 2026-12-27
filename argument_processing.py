@@ -4,6 +4,7 @@ import shutil
 import sys
 from math import ceil
 from pathlib import Path
+import pandas as pd
 
 
 
@@ -20,6 +21,8 @@ def arguments_process(commands):
         'file': None,
         'output': None,
         'threads': None,
+        'organism': None,
+        'expected_genome_lenght': 0,
         'statistics': False,
         'trimming': False,
         'filtering': False,
@@ -51,6 +54,7 @@ def arguments_process(commands):
             Optional arguments:
                 -h, --help          Display this help message.
                 -o, --output        Specify the output directory (default: output; created if it does not exist).
+                -org, --organism    Specify the bacterial organism (default: klebsiella pneumoniae).
 
             Pipeline steps:
                 -th, --threads      Number of threads used, Default: Available/2
@@ -172,6 +176,48 @@ def arguments_process(commands):
             i += 2
 
 
+        elif arg in ['-org','--organism']:
+            if arguments['organism'] is not None:
+                raise ValueError('Organism was specified more than once')
+
+            if i + 1 >= len(commands) or commands[i + 1].startswith('-'):
+                raise ValueError(f"Missing value for {arg}")
+
+            organism_parts = []
+            j = i + 1
+
+            while j < len(commands) and not commands[j].startswith('-'):
+                organism_parts.append(commands[j])
+                j += 1
+
+            organism = (' '.join(organism_parts)).lower()
+            arguments['organism'] = organism
+            i = j
+
+
+            organisms = pd.read_csv('organisms.csv')
+
+            matches = organisms[
+                organisms['name'].str.contains(
+                    organism,
+                    case=False,
+                    na=False,
+                    regex=False
+                )
+            ]
+
+            if matches.empty:
+                raise ValueError(f'Organism "{organism}" was not found in the database')
+
+            elif len(matches) > 1:
+                print('Multiple organisms found:')
+                print(matches[['name', 'expected_length']].to_string(index=False))
+                raise ValueError('Please specify a more specific organism name')
+
+            else:
+                arguments['expected_genome_lenght'] = int(matches.iloc[0]['expected_length'])
+
+
         elif arg in ['-s','--statistics']:
             if arguments['statistics'] is True:
                 raise ValueError('Statistics was specified more than once')
@@ -257,6 +303,9 @@ def arguments_process(commands):
 
         arguments['output'] = output_dir
 
+    if arguments['organism'] is None:
+        arguments['organism'] = 'klebsiella pneumoniae'
+        arguments['expected_genome_lenght'] = 5600000
 
     return arguments
 
