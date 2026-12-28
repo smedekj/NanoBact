@@ -24,7 +24,7 @@ def assembly(file, assembler, expected_genome_lenght, output, threads):
 
     if assembler == 'flye':
         flye_logs = output / 'flye_logs'
-        subprocess.run(['flye', '--nano-hq', file, '--out-dir', flye_logs, '--threads', str(threads), '-i', '2', '--asm-coverage', '100', '--genome-size', expected_genome_lenght],
+        subprocess.run(['flye', '--nano-hq', file, '--out-dir', flye_logs, '--threads', str(threads), '-i', '2', '--asm-coverage', '100', '--genome-size', str(expected_genome_lenght)],
             check=True
         )
 

@@ -1,3 +1,5 @@
+import subprocess
+
 from argument_processing import arguments_process
 from preprocessing import statistics, trimming, filtering
 from assembly_polishing import assembly, polishing
@@ -38,7 +40,7 @@ def main():
     current_file = args['file']
     output_dir = args['output']
     organism = args['organism']
-    expected_genome_length = args[('expected_genome_lenght')]
+    expected_genome_length = args[('expected_genome_length')]
 
     if steps['trimming']:
         print('Trimming reads')
@@ -80,5 +82,19 @@ if __name__ == '__main__':
     try:
         main()
     except ValueError as e:
-        print(f"Error: {e}")
+        print(f'Error: {e}')
+        sys.exit(1)
+    except MemoryError:
+        print(
+            'Error: Insufficient memory available. '
+            'The program could not allocate the required RAM.'
+        )
+        sys.exit(1)
+
+    except subprocess.CalledProcessError as e:
+        print(
+            'Error: An external program failed. '
+            'Insufficient RAM may be the cause. '
+            f'Exit code: {e.returncode}'
+        )
         sys.exit(1)
